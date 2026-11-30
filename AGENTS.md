@@ -15,6 +15,10 @@ and reviewed by the repo owner. What was checked, and how:
   eats, grows and dies at a wall (a Node test that puts food in its path).
 - **Pico firmware:** the patch applies to a fresh clone of Losy001/piqro, and `firmware/build.sh`
   builds it. Every game's firmware boots in the emulator, starts on A and plays (`emu/test-node.mjs`).
+- **Memory safety:** the firmware includes the VM and compiler fixes from
+  [piqro-dev/piqro#1](https://github.com/piqro-dev/piqro/pull/1). That PR's AddressSanitizer test passes
+  with all three games: each runs 300,000 steps without an error, and thousands of damaged copies of it
+  run with no bad memory access. The browser VM (`piqro.wasm`) does not have the fixes yet.
 - **Page:** both modes and the game picker, on desktop and phone widths; a tap moves a piece exactly
   one column in both modes.
 
@@ -53,6 +57,13 @@ All of these were confirmed by running code:
   reading it (see `start()` in blockfall and noodle).
 - **A procedure that returns a value must be used in an expression.** Called as a plain statement, its
   value stays on the VM's stack, and the program eventually crashes.
+- **The Pico firmware is stricter than the browser VM.** With the fixes from piqro-dev/piqro#1, these
+  stop with an error on the Pico but may seem to work in the browser:
+  - keeping an array made inside a procedure in a global or in an outer array
+  - using the result of a procedure that returns nothing, inside another procedure
+  - subscripting a string
+
+  Avoid all three, and check new games in both modes.
 - **`repeat until c { }` checks `c` before each pass**, so it can run zero times. `forever { }` is the
   main loop and must end with `present()`.
 - Numbers are 32-bit floats; `print` shows them as `%f` (`3.000000`). Strings use single quotes.
@@ -103,7 +114,9 @@ replaces it (`pqc.mjs ... T=0.125`).
 - **The page's security:** `?game=` reaches the page's HTML only URL-encoded (`KEEP`), and error text
   is set with `textContent`. Keep both.
 - **The firmware patch is against Losy001/piqro commit `79aa044`.** If it stops applying, rebuild it
-  from that fork, keeping the same two changes.
+  from that fork, keeping the same three changes (see the README). The safety fixes are not in this
+  repo: the README's recipe takes them from the piqro-dev/piqro#1 commit. Once that PR is merged and
+  reaches the fork, drop the `curl` line.
 - **When testing in a browser,** bust the cache (`?r=2`). Copy edited games into `piqro/bin/www/` after
   every edit: a stale copy there once looked like a timing bug.
 - **No personal data:** no hostnames, IPs, local paths, keys or names in anything committed.

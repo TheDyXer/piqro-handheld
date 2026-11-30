@@ -104,6 +104,9 @@ uses a `SharedArrayBuffer`, which browsers only allow with the `Cross-Origin-Ope
 
    ```sh
    git clone https://github.com/Losy001/piqro piqro-hw
+   # memory-safety fixes from piqro-dev/piqro#1, until they are merged
+   curl -sL https://github.com/TheDyXer/piqro/commit/c2d8bdb9e3ea92611650a6fc698421c51f7c675f.diff |
+     git -C piqro-hw apply --include='src/pq/*' --include='src/runtime/*' --include='src/base/*'
    git -C piqro-hw apply ../firmware/piqro-hw.patch
    export PIQRO=$PWD/piqro-hw PICO_SDK_PATH=... PICO_TOOLCHAIN_PATH=.../bin
    mkdir -p piqro/bin/www/pico
@@ -113,9 +116,18 @@ uses a `SharedArrayBuffer`, which browsers only allow with the `Cross-Origin-Ope
    done
    ```
 
-   The patch makes two changes: `main.c` takes its program from `game_blob.h`, and only `main.c` is
-   compiled as C23 (piqro needs it; the Pico SDK stays on its own standard). Each build also writes
-   `piqro.uf2`, which you can flash to a real Pico wired like `src/hw/main.c`. That is untested.
+   The patch makes three changes:
+   - `main.c` takes its program from `game_blob.h`.
+   - Only `main.c` is compiled as C23. piqro needs it; the Pico SDK stays on its own standard.
+   - The error screen skips characters outside the font.
+
+   The `curl` line applies the VM and compiler fixes from
+   [piqro-dev/piqro#1](https://github.com/piqro-dev/piqro/pull/1), so a broken or hostile program stops
+   with an error instead of reading or writing outside its memory. The browser VM (`piqro.wasm`) doesn't
+   have them yet: rebuilding it needs clang 19 or newer.
+
+   Each build also writes `piqro.uf2`, which you can flash to a real Pico wired like `src/hw/main.c`.
+   That is untested.
 
 2. Build the emulator and copy it next to the page:
 

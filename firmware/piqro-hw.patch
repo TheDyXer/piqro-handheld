@@ -12,7 +12,7 @@ index 64f0b04..bff083a 100644
 +# piqro itself is C23 (constexpr, typed enums); the SDK stays on its own standard
 +set_source_files_properties(main.c PROPERTIES COMPILE_OPTIONS "-std=gnu23")
 diff --git a/src/hw/main.c b/src/hw/main.c
-index abfde3f..af1c842 100644
+index abfde3f..e26145b 100644
 --- a/src/hw/main.c
 +++ b/src/hw/main.c
 @@ -8,97 +8,7 @@
@@ -114,3 +114,17 @@ index abfde3f..af1c842 100644
  
  #include <third_party/font8x8_basic.h>
  
+@@ -129,6 +39,13 @@ static void text(int16_t x, int16_t y, int16_t s, String text)
+ 			continue;
+ 		}
+ 
++		// the font has 128 glyphs; an error message can quote a program's bytes, which may be higher
++		if ((uint8_t)text.buffer[i] >= 128)
++		{
++			px++;
++			continue;
++		}
++
+ 		for (uint8_t tx = 0; tx < 8; tx++)
+ 		{
+ 			for (uint8_t ty = 0; ty < 8; ty++)
