@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# checkouts the README tells you to clone here
+piqro/
+piqro-hw/

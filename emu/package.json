@@ -1,0 +1,15 @@
+{
+  "name": "piqro-handheld-emu",
+  "private": true,
+  "type": "module",
+  "description": "Runs piqro's Pico firmware on an emulated RP2040 with an ILI9341 screen and 6 GPIO buttons",
+  "scripts": {
+    "build": "esbuild src/pico.js --bundle --format=esm --minify --outfile=dist/pico.js"
+  },
+  "dependencies": {
+    "rp2040js": "^1.4.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
