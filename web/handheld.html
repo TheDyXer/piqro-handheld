@@ -253,6 +253,7 @@
 	</main>
 	<p class="keys">Keyboard: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> &nbsp;<kbd>A</kbd> <kbd>B</kbd></p>
 	<p class="mode" id="mode"></p>
+	<p class="mode" id="games"></p>
 
 	<script>
 		'use strict';
@@ -264,6 +265,11 @@
 		const RAW = params.has('raw');
 		// the game the browser VM boots into; ?game=name.pq picks another file next to this page
 		const GAME = params.get('game') || 'blockfall.pq';
+		const NAME = GAME.replace(/\.pq$/, '');
+		// games that come with this page; in ?pico mode each one is its own firmware, pico/<name>.hex
+		const GAMES = ['blockfall', 'rally', 'noodle'];
+		// keeps the chosen game when switching modes (encoded: it goes into the page as HTML)
+		const KEEP = params.has('game') ? `game=${encodeURIComponent(GAME)}&amp;` : '';
 
 		const lcd = document.getElementById('lcd');
 		const ctx = lcd.getContext('2d');
@@ -390,8 +396,8 @@
 		async function bootPico() {
 			const [{ startPico }, hex] = await Promise.all([
 				import('./pico/pico.js'),
-				fetch('pico/piqro.hex', { cache: 'no-store' }).then(r => {
-					if (!r.ok) throw new Error(`Could not load the firmware, pico/piqro.hex (HTTP ${r.status}).`);
+				fetch(`pico/${NAME}.hex`, { cache: 'no-store' }).then(r => {
+					if (!r.ok) throw new Error(`No firmware for ${NAME}: pico/${NAME}.hex (HTTP ${r.status}).`);
 					return r.text();
 				}),
 			]);
@@ -407,13 +413,15 @@
 		}
 
 		const mode = document.getElementById('mode');
+		document.getElementById('games').innerHTML = 'Games: ' + GAMES.map(g => g == NAME ? `<strong>${g}</strong>` :
+			`<a href="?game=${g}.pq${PICO ? '&amp;pico' : ''}${RAW ? '&amp;raw' : ''}">${g}</a>`).join(' · ');
 		if (PICO) {
 			mode.innerHTML = 'Real firmware on an emulated RP2040, <span id="speed">starting</span> · ' +
-				(RAW ? '<a href="?pico">steady screen</a>' : '<a href="?pico&amp;raw">raw screen</a>') +
-				' · <a href="?">browser VM</a>';
+				(RAW ? `<a href="?${KEEP}pico">steady screen</a>` : `<a href="?${KEEP}pico&amp;raw">raw screen</a>`) +
+				` · <a href="?${KEEP}">browser VM</a>`;
 			bootPico().catch(e => { message.textContent = e.message; });
 		} else {
-			mode.innerHTML = 'piqro VM in the browser · <a href="?pico">emulated Pico</a>';
+			mode.innerHTML = `piqro VM in the browser · <a href="?${KEEP}pico">emulated Pico</a>`;
 			boot().catch(e => { message.textContent = e.message; });
 		}
 	</script>
